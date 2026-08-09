@@ -183,7 +183,10 @@
   }
 
   /* ---------------- Supabase: data + realtime ---------------- */
+  let sbDataInit = false;
   async function loadSupabaseData() {
+    if (sbDataInit) return; // guard: getSession() and onAuthStateChange can both fire
+    sbDataInit = true;
     const [{ data: todos }, { data: notes }] = await Promise.all([
       sb.from("todos").select("*").order("created_at", { ascending: true }),
       sb.from("notes").select("content").eq("id", 1).maybeSingle(),
@@ -292,34 +295,69 @@
 
   /* ---------------- Google Calendar ---------------- */
   const DOTS = ["#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#ef4444", "#06b6d4"];
+  // Pill-row styling for the agenda (injected so styles.css needn't change).
+  function injectCalStyles() {
+    if (document.getElementById("fd-cal-style")) return;
+    const s = document.createElement("style");
+    s.id = "fd-cal-style";
+    s.textContent =
+      ".event-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}" +
+      ".event{display:flex;align-items:center;gap:14px;background:var(--bg-2);" +
+      "border-radius:14px;padding:12px 16px;border-left:6px solid var(--accent,#3b82f6)}" +
+      ".event-when{width:64px;flex:none;line-height:1.15}" +
+      ".event-dow{display:block;font-weight:800;font-size:15px;color:var(--ink)}" +
+      ".event-date{display:block;font-size:12px;color:var(--muted);margin-top:1px}" +
+      ".event-main{display:flex;flex-direction:column;min-width:0}" +
+      ".event-title{font-weight:700;font-size:16px;color:var(--ink);word-break:break-word}" +
+      ".event-time{font-size:13px;color:var(--muted);margin-top:2px}";
+    document.head.appendChild(s);
+  }
+
   async function loadCalendar() {
     const token = await ensureToken();
     if (!token) return;
+    injectCalStyles();
     const calId = encodeURIComponent(cfg.googleCalendarId || "primary");
+    const timeMin = new Date(); timeMin.setHours(0, 0, 0, 0);
     const url = `https://www.googleapis.com/calendar/v3/calendars/${calId}/events` +
-      `?timeMin=${new Date().toISOString()}&maxResults=6&singleEvents=true&orderBy=startTime`;
+      `?timeMin=${timeMin.toISOString()}&maxResults=50&singleEvents=true&orderBy=startTime`;
     try {
       const r = await fetch(url, { headers: { Authorization: "Bearer " + token } });
       const d = await r.json();
       const list = $("calendar-list");
       list.innerHTML = "";
-      if (!d.items || !d.items.length) {
-        list.innerHTML = '<p class="muted">Nothing on the calendar. Enjoy the free time! 🎉</p>';
+      const items = d.items || [];
+
+      // One event per day (the day's first), for the next several days.
+      const seen = new Set();
+      const rows = [];
+      for (const ev of items) {
+        const allDay = !ev.start.dateTime;
+        const start = new Date(ev.start.dateTime || ev.start.date + "T00:00:00");
+        const key = start.toDateString();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        rows.push({ ev, start, allDay });
+        if (rows.length >= 6) break;
+      }
+      if (!rows.length) {
+        list.innerHTML = '<p class="muted">Nothing coming up. Enjoy the free time! 🎉</p>';
         return;
       }
-      d.items.forEach((ev, i) => {
-        const start = ev.start.dateTime || ev.start.date;
-        const allDay = !ev.start.dateTime;
-        const time = allDay ? "All day"
-          : new Date(start).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      rows.forEach((row, i) => {
+        const { ev, start, allDay } = row;
+        const dow = start.toLocaleDateString(undefined, { weekday: "short" });
+        const date = start.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        const time = allDay ? "" : start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
         const el = document.createElement("div");
         el.className = "event";
+        el.style.setProperty("--accent", DOTS[i % DOTS.length]);
         el.innerHTML =
-          `<span class="event-dot" style="background:${DOTS[i % DOTS.length]}"></span>` +
-          `<span class="event-time">${time}</span>` +
-          `<span><span class="event-title">${esc(ev.summary || "(No title)")}</span>` +
-          (ev.location ? `<br><span class="event-who">${esc(ev.location)}</span>` : "") +
-          `</span>`;
+          `<div class="event-when"><span class="event-dow">${dow}</span>` +
+          `<span class="event-date">${date}</span></div>` +
+          `<div class="event-main"><span class="event-title">${esc(ev.summary || "(No title)")}</span>` +
+          (time ? `<span class="event-time">${time}</span>` : "") +
+          `</div>`;
         list.appendChild(el);
       });
     } catch (e) {
@@ -359,18 +397,26 @@
     const r = await fetch("https://photospicker.googleapis.com/v1/mediaItems?sessionId=" + sessionId + "&pageSize=24",
       { headers: { Authorization: "Bearer " + token } });
     const d = await r.json();
+    const items = d.mediaItems || [];
     const grid = $("photos-grid");
-    if (!d.mediaItems || !d.mediaItems.length) return;
+    if (!items.length) return;
     grid.innerHTML = "";
-    d.mediaItems.forEach((m) => {
+    // Picker API photo bytes require the OAuth token — fetch, then show as a blob.
+    for (const m of items) {
       const base = m.mediaFile && m.mediaFile.baseUrl;
-      if (!base) return;
-      const img = document.createElement("img");
-      img.src = base + "=w600-h450";
-      img.loading = "lazy";
-      img.alt = "Family photo";
-      grid.appendChild(img);
-    });
+      if (!base) continue;
+      try {
+        const resp = await fetch(base + "=w600-h450", { headers: { Authorization: "Bearer " + token } });
+        if (!resp.ok) { console.warn("[photo] fetch " + resp.status); continue; }
+        const blob = await resp.blob();
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(blob);
+        img.alt = "Family photo";
+        grid.appendChild(img);
+      } catch (e) {
+        console.warn("[photo] load failed", e);
+      }
+    }
   }
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
