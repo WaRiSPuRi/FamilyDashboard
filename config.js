@@ -8,10 +8,10 @@ window.DASHBOARD_CONFIG = {
 
   // Weather location (Open-Meteo, no key needed). Change to your home.
   location: {
-    name: "New York, NY",
-    latitude: 40.7128,
-    longitude: -74.006,
-    tempUnit: "fahrenheit", // "fahrenheit" or "celsius"
+    name: "Milton, ON",
+    latitude: 43.5183,
+    longitude: -79.8774,
+    tempUnit: "celsius", // "fahrenheit" or "celsius"
   },
 
   // Supabase (backend for synced to-dos + notes, and the passcode login)
@@ -20,6 +20,6 @@ window.DASHBOARD_CONFIG = {
   familyEmail: "family@family-dashboard.app",
 
   // Google (added in the Google Cloud step) — Calendar + Photos Picker
-  googleClientId: "",
+  googleClientId: "582517876322-jtnp05oduktg2gtnfbp90ms8psagcnup.apps.googleusercontent.com",
   googleCalendarId: "primary",
 };
