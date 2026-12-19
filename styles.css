@@ -255,9 +255,9 @@ body {
 
 /* ── Full-screen button ── */
 #fd-fs-btn {
-  position: fixed; right: 14px; bottom: 12px; z-index: 60; width: 34px; height: 34px;
-  border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--ink-soft);
-  font-size: 15px; line-height: 1; cursor: pointer; opacity: .4; transition: opacity .2s; padding: 0;
+  position: fixed; right: 10px; bottom: 10px; z-index: 60; width: 24px; height: 24px;
+  border-radius: 7px; border: 1px solid var(--border); background: var(--card); color: var(--ink-soft);
+  font-size: 12px; line-height: 1; cursor: pointer; opacity: .35; transition: opacity .2s; padding: 0;
 }
 #fd-fs-btn:hover { opacity: 1; }
 @media (max-width: 620px) { #fd-fs-btn { display: none; } }

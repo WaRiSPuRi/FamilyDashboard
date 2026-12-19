@@ -64,8 +64,7 @@ body.mirror .link-btn,
 body.mirror .todo-add,
 body.mirror .todo-del,
 body.mirror .notes-edit,
-body.mirror .cal-setup,
-body.mirror #fd-fs-btn { display: none !important; }
+body.mirror .cal-setup { display: none !important; }
 body.mirror .muted { color: var(--muted); font-size: calc(2.1 * var(--u)); line-height: 1.45; }
 
 /* ── The clock is the one big thing ── */
@@ -163,6 +162,18 @@ body.mirror .notes-body {
   display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
 }
 body.mirror .notes-body.placeholder { color: var(--muted); }
+
+/* ── Tiny full-screen button, bottom right ──
+   Nearly invisible on the glass; wakes up when the mouse moves. */
+body.mirror #fd-fs-btn {
+  right: calc(1.2 * var(--u)); bottom: calc(1.2 * var(--u));
+  width: 22px; height: 22px; border-radius: 6px; font-size: 12px;
+  background: none; border: 1px solid var(--rule); color: var(--muted);
+  opacity: .12; transition: opacity .3s;
+}
+body.mirror.pointer-awake { cursor: auto; }
+body.mirror.pointer-awake #fd-fs-btn { opacity: .7; }
+body.mirror #fd-fs-btn:hover { opacity: 1; }
 
 /* ── Status line ── */
 body.mirror .footer-hint {

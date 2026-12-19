@@ -638,7 +638,7 @@
 
   /* ---------------- Full-screen button (phones/laptops) ---------------- */
   function addFullscreenButton() {
-    if (MIRROR || $("fd-fs-btn")) return;
+    if ($("fd-fs-btn")) return;
     const btn = document.createElement("button");
     btn.id = "fd-fs-btn";
     btn.type = "button";
@@ -652,6 +652,18 @@
       btn.textContent = document.fullscreenElement ? "🡖" : "⛶";
     });
     document.body.appendChild(btn);
+
+    // Mirror: show the pointer (and this button) only while the mouse moves.
+    if (MIRROR) {
+      let idle;
+      const wake = () => {
+        document.body.classList.add("pointer-awake");
+        clearTimeout(idle);
+        idle = setTimeout(() => document.body.classList.remove("pointer-awake"), 3000);
+      };
+      document.addEventListener("mousemove", wake, { passive: true });
+      document.addEventListener("touchstart", wake, { passive: true });
+    }
   }
 
   /* ---------------- Wire up UI ---------------- */
