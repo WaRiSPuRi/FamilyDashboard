@@ -24,7 +24,9 @@ body.mirror .app {
   max-width: none; height: 100vh; margin: 0;
   padding: calc(6 * var(--u)) calc(6.5 * var(--u)) calc(5 * var(--u));
   display: flex; flex-direction: column;
-  transition: opacity 2s ease;
+  /* Pixel shift (set by app.js): a slow drift of a few pixels, too small to notice. */
+  transform: translate(var(--sx, 0), var(--sy, 0));
+  transition: opacity 2s ease, transform 6s ease-in-out;
 }
 body.mirror .grid {
   flex: 1; min-height: 0;

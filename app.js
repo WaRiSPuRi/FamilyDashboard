@@ -754,6 +754,21 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) { loadWeather(); loadCalendar(); }
     });
+    // Pixel shift: nudge the whole layout a few pixels every few minutes so
+    // nothing sits on exactly the same pixels for hours (avoids image retention).
+    if (MIRROR) {
+      const R = 6, STEPS = 8;
+      let step = Math.floor(Math.random() * STEPS);
+      const shift = () => {
+        step = (step + 1) % STEPS;
+        const a = (step / STEPS) * Math.PI * 2;
+        document.documentElement.style.setProperty("--sx", `${Math.round(Math.cos(a) * R)}px`);
+        document.documentElement.style.setProperty("--sy", `${Math.round(Math.sin(a) * R)}px`);
+      };
+      shift();
+      setInterval(shift, 3 * 60 * 1000);
+    }
+
     // The Mirror runs for weeks: a clean reload every night around 3 AM.
     if (MIRROR) {
       const bootedAt = Date.now();
