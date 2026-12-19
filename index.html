@@ -6,14 +6,15 @@
   <meta name="theme-color" content="#f2efe9">
   <title>Family Dashboard</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Home">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Georgia&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://uxscywuqtbsgnqtseyes.supabase.co/storage/v1/object/public/site/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,200;1,9..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="mirror.css?v=3">
 </head>
 <body>
   <!-- ── Passcode gate (shown only once Supabase auth is configured) ── -->
@@ -63,16 +64,29 @@
         <div class="weather-forecast" id="weather-forecast"><!-- days injected --></div>
       </section>
 
-      <!-- Up Next (Google Calendar) -->
+      <!-- Up Next (Google Calendar via its iCal link) -->
       <section class="card card--calendar" style="--span:1">
         <div class="card-head">
           <p class="card-label">Up Next</p>
           <span class="card-head-emoji">🗓️</span>
+          <button id="calendar-change" class="link-btn link-btn--right" type="button" hidden>Change calendar</button>
         </div>
         <div id="calendar-list" class="event-list">
-          <p class="muted" id="calendar-empty">Connect Google Calendar to see your events.</p>
+          <p class="muted">Loading the calendar…</p>
         </div>
-        <button id="calendar-connect" class="link-btn" type="button" hidden>Connect Google Calendar</button>
+        <form id="calendar-setup" class="cal-setup" hidden>
+          <p class="cal-setup-help">
+            Paste your calendar's <strong>secret address in iCal format</strong>
+            (Google Calendar on a computer → Settings → your calendar → Integrate calendar).
+            Add more calendars on new lines.
+          </p>
+          <textarea id="calendar-urls" class="cal-setup-input" rows="3"
+                    placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"></textarea>
+          <div class="cal-setup-row">
+            <button class="link-btn" type="submit">Save calendar</button>
+            <button id="calendar-cancel" class="link-btn link-btn--muted" type="button">Cancel</button>
+          </div>
+        </form>
       </section>
 
       <!-- To-Do -->
@@ -85,16 +99,16 @@
         </form>
       </section>
 
-      <!-- Google Photos -->
+      <!-- Photos (saved to the family's storage, so the Mirror can show them too) -->
       <section class="card card--photos" style="--span:2">
         <div class="card-head">
           <p class="card-label">Photos</p>
           <span class="card-head-emoji">🌈</span>
-          <button id="photos-pick" class="link-btn link-btn--right" type="button" hidden>Pick photos</button>
+          <button id="photos-pick" class="link-btn link-btn--right" type="button" hidden>Add photos</button>
         </div>
         <div id="photos-grid" class="photos-grid">
           <div class="photo-slot"><span>Photos appear here</span></div>
-          <div class="photo-slot"><span>once connected</span></div>
+          <div class="photo-slot"><span>once you add some</span></div>
         </div>
       </section>
 
@@ -112,10 +126,10 @@
     <p class="footer-hint" id="footer-hint"></p>
   </main>
 
-  <!-- Config first, then libs, then app -->
-  <script src="config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <!-- Config first, then libs, then app. Bump ?v= when you change these files. -->
+  <script src="config.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://uxscywuqtbsgnqtseyes.supabase.co/storage/v1/object/public/site/app.js" defer></script>
+  <script src="app.js?v=3" defer></script>
 </body>
 </html>

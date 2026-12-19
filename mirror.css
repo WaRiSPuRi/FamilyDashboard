@@ -1,0 +1,185 @@
+/* ============================================================
+   Mirror mode (?mirror=1): the dashboard behind the two-way glass.
+   Black shows the reflection, bright pixels show through, so nothing
+   here fills a box with colour: light type floats on black, the
+   middle of the glass stays clear for the person standing in front,
+   and everything is sized from the screen width so it reads from
+   across the room on the tall 1080×1920 panel.
+   ============================================================ */
+body.mirror {
+  --bg: #000; --bg-2: transparent; --card: transparent;
+  --ink: #f4efe7; --ink-soft: #c8c0b3; --muted: #8b8478;
+  --rule: rgba(244, 239, 231, .14);
+  --gold: #e9c47e;
+  --u: 1vw;                         /* 10.8px on the Mirror */
+  --serif-d: "Fraunces", Georgia, serif;
+  background: #000; color: var(--ink);
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  cursor: none; overflow: hidden; height: 100vh;
+}
+body.mirror ::selection { background: transparent; }
+
+/* Layout: info hugs the top and bottom edges, the middle stays mirror. */
+body.mirror .app {
+  max-width: none; height: 100vh; margin: 0;
+  padding: calc(6 * var(--u)) calc(6.5 * var(--u)) calc(5 * var(--u));
+  display: flex; flex-direction: column;
+  transition: opacity 2s ease;
+}
+body.mirror .grid {
+  flex: 1; min-height: 0;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "greet    weather"
+    "calendar todo"
+    ".        ."
+    "photos   notes";
+  column-gap: calc(7 * var(--u));
+  row-gap: calc(5.5 * var(--u));
+}
+body.mirror .card {
+  grid-column: auto !important; background: none; border: 0; box-shadow: none;
+  border-radius: 0; padding: 0; min-height: 0; overflow: hidden;
+}
+body.mirror .card--greeting { grid-area: greet; }
+body.mirror .card--weather  { grid-area: weather; text-align: right; }
+body.mirror .card--calendar { grid-area: calendar; }
+body.mirror .card--todo     { grid-area: todo; }
+body.mirror .card--photos   { grid-area: photos; align-self: end; }
+body.mirror .card--notes    { grid-area: notes; align-self: end; }
+
+/* Section names: a small italic serif in place of the caps labels. */
+body.mirror .card-label {
+  font-family: var(--serif-d); font-style: italic; font-weight: 500;
+  text-transform: none; letter-spacing: 0; color: var(--gold);
+  font-size: calc(2.5 * var(--u));
+  padding-bottom: calc(1 * var(--u)); border-bottom: 1px solid var(--rule);
+}
+body.mirror .card-head { display: block; margin: 0; }
+body.mirror .card-head-emoji,
+body.mirror .greeting-emoji,
+body.mirror .greeting-weather-emoji,
+body.mirror .link-btn,
+body.mirror .todo-add,
+body.mirror .todo-del,
+body.mirror .notes-edit,
+body.mirror .cal-setup,
+body.mirror #fd-fs-btn { display: none !important; }
+body.mirror .muted { color: var(--muted); font-size: calc(2.1 * var(--u)); line-height: 1.45; }
+
+/* ── The clock is the one big thing ── */
+body.mirror .greeting-top { display: block; }
+body.mirror .greeting-hello {
+  font-family: var(--script); color: var(--ink-soft);
+  font-size: calc(4.4 * var(--u)); line-height: 1;
+}
+body.mirror .greeting-name {
+  font-family: var(--serif-d); font-style: italic; font-weight: 500;
+  font-size: calc(4.4 * var(--u)); line-height: 1.05; margin-top: calc(.3 * var(--u)); color: var(--ink);
+}
+body.mirror .greeting-time-row { display: block; margin-top: calc(2.2 * var(--u)); }
+body.mirror .greeting-time {
+  font-family: var(--serif-d); font-weight: 200; letter-spacing: -.03em;
+  font-size: calc(17 * var(--u)); line-height: .86; font-variant-numeric: lining-nums;
+}
+body.mirror .greeting-ampm {
+  font-family: var(--serif-d); font-weight: 200; letter-spacing: 0;
+  font-size: calc(4 * var(--u)); color: var(--ink-soft); margin-left: calc(.6 * var(--u));
+}
+body.mirror .greeting-date {
+  color: var(--ink-soft); font-size: calc(2.3 * var(--u));
+  margin-top: calc(2.4 * var(--u)); letter-spacing: .01em;
+}
+/* Put the date under the clock. */
+body.mirror .card--greeting { display: flex; flex-direction: column; }
+body.mirror .greeting-time-row { order: 2; }
+body.mirror .greeting-date { order: 3; }
+
+/* ── Weather ── */
+body.mirror .card--weather .card-label { display: none; }
+body.mirror .weather-now {
+  justify-content: flex-end; gap: calc(2 * var(--u)); margin-top: calc(1 * var(--u));
+}
+body.mirror .weather-icon { font-size: calc(7.5 * var(--u)); filter: saturate(.85); }
+body.mirror .weather-temp {
+  font-family: var(--serif-d); font-weight: 200; font-size: calc(10 * var(--u));
+  line-height: .9; letter-spacing: -.02em;
+}
+body.mirror .weather-desc { font-size: calc(2.3 * var(--u)); color: var(--ink-soft); margin-top: calc(.6 * var(--u)); }
+body.mirror .weather-place { font-size: calc(1.8 * var(--u)); color: var(--muted); margin-top: calc(.5 * var(--u)); }
+body.mirror .weather-forecast {
+  justify-content: flex-end; gap: calc(3.2 * var(--u));
+  border-top: 1px solid var(--rule); margin-top: calc(2.6 * var(--u)); padding-top: calc(2 * var(--u));
+}
+body.mirror .forecast-day { flex: none; text-align: center; }
+body.mirror .forecast-dow {
+  font-size: calc(1.8 * var(--u)); letter-spacing: 0; text-transform: none;
+  color: var(--ink-soft); font-weight: 600;
+}
+body.mirror .forecast-emoji { font-size: calc(3.6 * var(--u)); margin: calc(.6 * var(--u)) 0; }
+body.mirror .forecast-temp { font-size: calc(1.9 * var(--u)); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* ── Up next ── */
+body.mirror .event-list { gap: calc(2.2 * var(--u)); margin-top: calc(2.2 * var(--u)); }
+body.mirror .day {
+  background: none; border-radius: 0; padding: 0 0 0 calc(1.8 * var(--u));
+  border-left: 2px solid var(--accent); gap: calc(2 * var(--u));
+}
+body.mirror .day-when { width: calc(11 * var(--u)); padding-top: 0; flex: none; }
+body.mirror .event-dow { font-size: calc(2.3 * var(--u)); font-weight: 700; color: var(--ink); }
+body.mirror .event-date { font-size: calc(1.8 * var(--u)); color: var(--muted); }
+body.mirror .day-events { gap: calc(1 * var(--u)); }
+body.mirror .day-ev { gap: calc(1.4 * var(--u)); }
+body.mirror .day-dot { display: none; }
+body.mirror .day-time {
+  width: calc(9.5 * var(--u)); font-size: calc(1.9 * var(--u)); color: var(--ink-soft);
+}
+body.mirror .day-title { font-size: calc(2.3 * var(--u)); font-weight: 500; color: var(--ink); line-height: 1.3; }
+
+/* ── To-do ── */
+body.mirror .todo-list { margin-top: calc(1.6 * var(--u)); gap: calc(.4 * var(--u)); }
+body.mirror .todo-item { gap: calc(1.8 * var(--u)); padding: calc(.7 * var(--u)) 0; pointer-events: none; }
+body.mirror .todo-check {
+  width: calc(2.4 * var(--u)); height: calc(2.4 * var(--u)); border: 1.5px solid var(--gold);
+}
+body.mirror .todo-text { font-size: calc(2.4 * var(--u)); font-weight: 500; color: var(--ink); }
+
+/* ── Photos: a framed picture sitting in the reflection ── */
+body.mirror .card--photos .card-head { display: none; }
+body.mirror .photos-grid { display: block; margin: 0; }
+body.mirror .slide-wrap {
+  aspect-ratio: 4 / 5; border-radius: calc(1.6 * var(--u)); border: 0; background: #000;
+  width: 100%; max-height: calc(58 * var(--u));
+}
+body.mirror .slide-bg { filter: blur(30px) brightness(.4); }
+body.mirror .photo-slide { object-fit: cover; transition: opacity 1.2s ease; }
+body.mirror .photo-slot { display: none; }
+
+/* ── Notes ── */
+body.mirror .notes-view { cursor: default; margin-top: calc(1.4 * var(--u)); min-height: 0; }
+body.mirror .notes-body {
+  font-size: calc(4.2 * var(--u)); line-height: 1.15; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden;
+}
+body.mirror .notes-body.placeholder { color: var(--muted); }
+
+/* ── Status line ── */
+body.mirror .footer-hint {
+  display: block; color: var(--muted); font-size: calc(1.6 * var(--u));
+  margin-top: calc(2 * var(--u)); min-height: 1.2em;
+}
+
+/* ── Passcode gate (shown once, the first time) ── */
+body.mirror .gate { background: #000; cursor: auto; }
+body.mirror .gate-card { background: none; border: 1px solid var(--rule); box-shadow: none; }
+body.mirror .gate-title { color: var(--ink); font-family: var(--serif-d); }
+body.mirror .gate-input { background: #000; color: var(--ink); border-color: var(--rule); }
+
+/* ── Night: fade back so the room stays dark ── */
+body.mirror.night .app { opacity: .28; }
+body.mirror.night .card--photos { opacity: 0; transition: opacity 2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.mirror .photo-slide, body.mirror .slide-bg, body.mirror .app { transition: none; }
+}

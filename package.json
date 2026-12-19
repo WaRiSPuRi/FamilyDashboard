@@ -1,0 +1,8 @@
+{
+  "name": "family-dashboard",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "node-ical": "0.27.3"
+  }
+}
