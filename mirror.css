@@ -80,7 +80,8 @@ body.mirror .greeting-name {
 body.mirror .greeting-time-row { display: block; margin-top: calc(2.2 * var(--u)); }
 body.mirror .greeting-time {
   font-family: var(--serif-d); font-weight: 200; letter-spacing: -.03em;
-  font-size: calc(17 * var(--u)); line-height: .86; font-variant-numeric: lining-nums;
+  font-size: calc(15.5 * var(--u)); line-height: .86; font-variant-numeric: lining-nums;
+  white-space: nowrap;
 }
 body.mirror .greeting-ampm {
   font-family: var(--serif-d); font-weight: 200; letter-spacing: 0;

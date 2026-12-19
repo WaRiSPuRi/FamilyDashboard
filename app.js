@@ -16,7 +16,9 @@
   const hasGoogle = !!cfg.googleClientId;
   const FAMILY_EMAIL = cfg.familyEmail || "family@dashboard.local";
   const BUCKET = cfg.photosBucket || "family-photos";
-  const MIRROR = new URLSearchParams(location.search).has("mirror");
+  const PARAMS = new URLSearchParams(location.search);
+  const MIRROR = PARAMS.has("mirror");
+  const EMBED = PARAMS.has("embed");   // shown inside Mirror Hands
   const MCFG = cfg.mirror || {};
 
   let sb = null;            // Supabase client
@@ -153,8 +155,8 @@
     }
     renderTodos();
   }
-  async function toggleTodo(t) {
-    if (MIRROR) return;
+  async function toggleTodo(t, fromHands) {
+    if (MIRROR && !fromHands) return;
     t.done = !t.done;
     renderTodos();
     if (sb) {
@@ -459,10 +461,16 @@
   }
 
   let currentPhoto = null;
-  function showNextPhoto() {
+  function showNextPhoto(step) {
     if (!photoUrls.length) return;
-    if (photoIdx >= photoOrder.length || photoOrder.length !== photoUrls.length) {
+    if (photoOrder.length !== photoUrls.length) {
       photoOrder = shuffle(photoUrls.map((_, i) => i)); photoIdx = 0;
+    }
+    if (step === -1) {
+      // photoIdx points past the photo on screen: go back two to show the one before it.
+      photoIdx = (photoIdx - 2 + photoOrder.length * 2) % photoOrder.length;
+    } else if (photoIdx >= photoOrder.length) {
+      photoOrder = shuffle(photoOrder); photoIdx = 0;
     }
     const item = photoUrls[photoOrder[photoIdx++]];
     const img = $("photo-slide"), bg = $("photo-bg");
@@ -615,6 +623,51 @@
     loadPhotos();
   }
 
+  /* ---------------- Commands from Mirror Hands (hand gestures) ----------------
+     Mirror Hands shows this page inside a frame and sends simple commands. Only
+     the Mirror Hands site (or a local test copy) may send them. */
+  const HANDS_HOST = /^mirror-hands[\w-]*\.vercel\.app$/;
+  let lastHandsDone = null;
+  function handsAllowed(origin) {
+    try {
+      const u = new URL(origin);
+      return (u.protocol === "https:" && HANDS_HOST.test(u.hostname)) ||
+        ["localhost", "127.0.0.1"].includes(u.hostname) ||
+        (cfg.handsOrigins || []).includes(origin);
+    } catch { return false; }
+  }
+  function initHandCommands() {
+    window.addEventListener("message", async (e) => {
+      if (!e.data || e.data.source !== "mirror-hands" || !handsAllowed(e.origin)) return;
+      const reply = (html) => e.source && e.source.postMessage({ source: "family-dashboard", type: "toast", html }, e.origin);
+      switch (e.data.cmd) {
+        case "photo-next":
+          clearInterval(photoTimer); showNextPhoto(1); photoTimer = setInterval(showNextPhoto, SLIDE_MS);
+          break;
+        case "photo-prev":
+          clearInterval(photoTimer); showNextPhoto(-1); photoTimer = setInterval(showNextPhoto, SLIDE_MS);
+          break;
+        case "todo-done": {
+          const t = store.todos.find((x) => !x.done);
+          if (!t) return reply("No tasks left 🎉");
+          await toggleTodo(t, true);
+          lastHandsDone = { id: t.id, at: Date.now() };
+          reply(`<b>Done:</b> ${esc(t.text)} · 👎 to undo`);
+          break;
+        }
+        case "todo-undo": {
+          const t = lastHandsDone && Date.now() - lastHandsDone.at < 5 * 60 * 1000 &&
+            store.todos.find((x) => x.id === lastHandsDone.id && x.done);
+          if (!t) return reply("Nothing to undo");
+          await toggleTodo(t, true);
+          lastHandsDone = null;
+          reply(`<b>Back on the list:</b> ${esc(t.text)}`);
+          break;
+        }
+      }
+    });
+  }
+
   /* ---------------- Morning audio (Mirror only) ---------------- */
   function initMorningAudio() {
     const a = cfg.morningAudio || {};
@@ -694,7 +747,8 @@
     initAuthAndData();
     initGoogle();
     initMorningAudio();
-    addFullscreenButton();
+    if (!EMBED) addFullscreenButton();
+    initHandCommands();
 
     // Catch up after the computer wakes or the tab comes back.
     document.addEventListener("visibilitychange", () => {
